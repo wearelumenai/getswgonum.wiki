@@ -261,8 +261,97 @@ func Test_KMeans(t *testing.T) {
 	}
 }
 ```
-We have introduce the las function to be implemented : `KMeans` and we test the following fact (that are well known - see the documentation linked above) :
+We have introduced the last function to be implemented : `KMeans` and we test the following fact (that are well known - see the documentation linked above) :
 1. member 0 and member 33 are not in the same community
 1. member 2 is in the same community as member 1
 1. member 32 is in the same community as member 33
 
+Here is the production code : 
+```
+func KMeans(E mat.Matrix, k int, iter int) ([]int, error) {
+	rows, _ := E.Dims()
+	rawData := make([][]float64, rows)
+	for i := 0; i < rows; i++ {
+		rawData[i] = mat.Row(nil, i, E)
+	}
+	return kmeans.Kmeans(rawData, k, kmeans.EuclideanDistance, iter)
+}
+```
+Here we have used this library : [https://github.com/bugra/kmeans](https://github.com/bugra/kmeans). We have chosen this library because it is well tested and we love that : it is a guaranty of quality.
+
+All tests pass : 
+```
+$ go test . -v
+=== RUN   Test_LoadAdjacency
+--- PASS: Test_LoadAdjacency (0.00s)
+=== RUN   Test_GetDegrees
+--- PASS: Test_GetDegrees (0.00s)
+=== RUN   Test_GetLaplacian
+--- PASS: Test_GetLaplacian (0.00s)
+=== RUN   Test_GetSmallEigenVectors
+--- PASS: Test_GetSmallEigenVectors (0.00s)
+=== RUN   Test_KMeans
+--- PASS: Test_KMeans (0.00s)
+PASS
+ok      getswgonum      0.006s
+```
+
+# Test coverage
+The go tool is able to give us the coverage of our tests (i.e.) the percentage of code which is effectively tested  : 
+``` 
+$ go test . -cover
+ok      getswgonum      0.005s  coverage: 94.9% of statements
+```
+We cover almost 95% of our code. Missing lines are actually error cases.
+
+# Benchmark our code
+Go tool allows to easily write a benchmark to test runtime performances. We add the following function to the file `spectral-test.go` : 
+```
+func Benchmark_KMeans(b *testing.B) {
+	A, _ := LoadAdjacency("./karate.csv")
+	for n := 0; n < b.N; n++ {
+		L := GetLaplacian(A)
+		E := GetSmallestEigenVectors(L, 4)
+		_, _ = KMeans(E, 2, 10)
+	}
+}
+```
+Let's run the benchmark : 
+```
+$ go test -bench
+goos: darwin
+goarch: amd64
+pkg: getswgonum
+Benchmark_KMeans-12    	   10000	    189765 ns/op
+PASS
+ok  	getswgonum	2.066s
+```
+The algorithm was executed 10000 times in 2 seconds.
+
+# The main program
+Finally we want to be able to execute our program. We will add a `main` function in the file `spectral.go` : 
+```
+func main() {
+	A, _ := LoadAdjacency("./karate.csv")
+	L := GetLaplacian(A)
+	E := GetSmallestEigenVectors(L, 4)
+	labels, _ := KMeans(E, 3, 10)
+	log.Print(labels)
+}
+```
+It is not tested but you can see that this function is exactly the same as our test function `Test_KMeans`.
+
+We can build and run our program : 
+```
+$ go build -o getswgonum .
+$ ./getswgonum
+2019/04/18 19:30:50 [0 0 0 0 2 2 2 0 1 1 2 1 0 0 1 1 2 0 1 0 1 0 1 1 1 1 1 1 1 1 1 1 1 1]
+```
+You can see that we have build a native executable file.
+
+# Conclusion
+I hope you enjoyed our approach to build a simple machine learning program in Go language. The key points are : 
+1. we have used the Gonum library which constitute an amazing work that provides a lot of powerful mathematical tools
+2. we have used Test Driven Development to build a well tested program
+
+Try it yourself !
