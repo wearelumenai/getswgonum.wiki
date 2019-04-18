@@ -261,7 +261,7 @@ func Test_KMeans(t *testing.T) {
 	}
 }
 ```
-We have introduced the last function to be implemented : `KMeans` and we test the following fact (that are well known - see the documentation linked above) :
+We have introduced the last function to be implemented : `KMeans` and we test the following facts (that are well known - see the documentation linked above) :
 1. member 0 and member 33 are not in the same community
 1. member 2 is in the same community as member 1
 1. member 32 is in the same community as member 33
