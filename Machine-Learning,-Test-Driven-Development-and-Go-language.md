@@ -147,7 +147,7 @@ PASS
 ok      getswgonum      0.005s
 ```
 
-# The **L** matrix
+## The **L** matrix
 First write a test : 
 ```
 func Test_GetLaplacian(t *testing.T) {
