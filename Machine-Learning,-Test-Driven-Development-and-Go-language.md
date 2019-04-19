@@ -207,9 +207,16 @@ func Test_GetSmallEigenVectors(t *testing.T) {
 	if cols != 4 {
 		t.Error("expected 2 rows got", cols)
 	}
+	for i := 0; i<4; i++ {
+		eigen := mat.NewDense(34, 1, mat.Col(nil, i, E))
+		norm := mat.Norm(eigen, 2)
+		if norm < .99999 || norm > 1.00001 {
+			t.Error("eigen vectors should have norm 1")
+		}
+	}
 }
 ```
-In this test we check that the result has 34 rows (the number of members) and 4 columns (the number of dimension we want for clustering).
+In this test we first check that the result has 34 rows (the number of members) and 4 columns (the number of dimension we want for clustering). Then we verify that eigen vectors have norm 1.
 
 Now we write the implementation :
 ```
@@ -219,10 +226,12 @@ func GetSmallestEigenVectors(L mat.Symmetric, k int) mat.Matrix {
 	decomposition.Factorize(L, true)
 	E := mat.NewDense(n, n, nil)
 	decomposition.VectorsTo(E)
-	return E.Slice(0, n, n-k, n)
+	return E.Slice(0, n, n-k-1, n-1)
 }
 ```
 This is really easy thanks to Gonum !
+
+In the last line of this function we keep only the k eigen vectors corresponding to the smallest eigen values, except the first (which value is equal to zero and vector has all components equal).
 
 Tests pass : 
 ```
@@ -244,7 +253,7 @@ Now we will write our last test :
 func Test_KMeans(t *testing.T) {
 	A, _ := LoadAdjacency("./karate.csv")
 	L := GetLaplacian(A)
-	E := GetSmallestEigenVectors(L, 4)
+	E := GetSmallestEigenVectors(L, 2)
 	labels, _ := KMeans(E, 2, 10)
 	
 	l00 := labels[0]
@@ -311,7 +320,7 @@ func Benchmark_KMeans(b *testing.B) {
 	A, _ := LoadAdjacency("./karate.csv")
 	for n := 0; n < b.N; n++ {
 		L := GetLaplacian(A)
-		E := GetSmallestEigenVectors(L, 4)
+		E := GetSmallestEigenVectors(L, 2)
 		_, _ = KMeans(E, 2, 10)
 	}
 }
@@ -346,28 +355,28 @@ Showing top 10 nodes out of 87
       70ms  2.82% 70.56%       70ms  2.82%  gonum.org/v1/gonum/internal/asm/f64.GemvN
       60ms  2.42% 72.98%       60ms  2.42%  gonum.org/v1/gonum/internal/asm/f64.GemvT
 ```
-We see that most of the time is used to compute the eigen vectors decomposition. This tool is very useful to optimize our programs.
+We see that most of the time is used to compute the eigen vectors decomposition (Gonum uses the lapack library under the hood). This tool is very useful to optimize our programs.
 
 # The main program
-Finally we want to be able to execute our program. We will add a `main` function in the file `spectral.go` : 
+Finally we want to be able to execute our program. We will add a `main` function in the file `spectral.go` that split the members in two communities and display the result : 
 ```
 func main() {
 	A, _ := LoadAdjacency("./karate.csv")
 	L := GetLaplacian(A)
-	E := GetSmallestEigenVectors(L, 4)
-	labels, _ := KMeans(E, 3, 10)
+	E := GetSmallestEigenVectors(L, 2)
+	labels, _ := KMeans(E, 2, 10)
 	log.Print(labels)
 }
 ```
 It is not tested but you can see that this function is exactly the same as the first lines of our last test function `Test_KMeans`.
 
-We can build and run our program : 
+We can build the executable and run our program : 
 ```
 $ go build -o getswgonum .
 $ ./getswgonum
-2019/04/18 19:30:50 [0 0 0 0 2 2 2 0 1 1 2 1 0 0 1 1 2 0 1 0 1 0 1 1 1 1 1 1 1 1 1 1 1 1]
+2019/04/19 10:16:48 [0 0 1 0 0 0 0 0 1 1 0 0 0 1 1 1 0 0 1 1 1 0 1 1 1 1 1 1 1 1 1 1 1 1]
 ```
-You can see that we have build a native executable file.
+This result is pretty good, you can verify that by referring to the literature (see links above).
 
 # Conclusion
 I hope you enjoyed our approach to build a simple machine learning program in Go language. The key points are : 
