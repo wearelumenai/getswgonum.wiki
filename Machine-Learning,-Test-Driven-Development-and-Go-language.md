@@ -382,10 +382,11 @@ We see that most of the time is used to compute the eigen vectors decomposition 
 Finally we want to be able to execute our program. We will add a `main` function in the file `spectral.go` that split the members in two communities and display the result : 
 ```
 func main() {
+	const nbCommunities = 2
 	A, _ := LoadAdjacency("./karate.csv")
 	L := GetLaplacian(A)
-	E := GetSmallestEigenVectors(L, 2)
-	labels, _ := KMeans(E, 2, 10)
+	E := GetSmallestEigenVectors(L, nbCommunities )
+	labels, _ := KMeans(E, nbCommunities , 10)
 	log.Print(labels)
 }
 ```
