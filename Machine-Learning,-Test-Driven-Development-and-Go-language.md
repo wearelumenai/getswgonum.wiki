@@ -103,8 +103,40 @@ func CreateSymmetricMatrix(edges [][]string) mat.Symmetric {
 	}
 	return A
 }
+```go
+We also want to be able to load any adjacency matrix : we need to get rid of the magic number 34 and allow the matrix to grow as necessary : 
 ```
-We have finished our first TDD cycle !
+func CreateSymmetricMatrix(edges [][]string) mat.Symmetric {
+	A := mat.NewSymDense(2, nil)
+	for _, edge := range edges {
+		start, _ := strconv.Atoi(edge[0])
+		end, _ := strconv.Atoi(edge[1])
+		A = growIfNecessary(A, start, end)
+		A.SetSym(start-1, end-1, 1.)
+	}
+	return A
+}
+
+func growIfNecessary(A *mat.SymDense, start int, end int) *mat.SymDense {
+	if n := A.Symmetric(); start > n || end > n {
+		if start > end {
+			A = A.GrowSym(start - n).(*mat.SymDense)
+		} else {
+			A = A.GrowSym(end - n).(*mat.SymDense)
+		}
+	}
+	return A
+}
+```
+Let's verify that our test still passes : 
+```bash
+$ go test -v
+=== RUN   Test_LoadAdjacency
+--- PASS: Test_LoadAdjacency (0.00s)
+PASS
+ok      getswgonum      0.005s
+```
+Yes ! We have finished our first TDD cycle !
 
 # Compute the Laplacian Matrix
 The Laplacian is given by **L = D - A** where **A** is the adjacency matrix and **D** is a diagonal matrix which values are the node degrees. We will proceed with two TDD cycle :
