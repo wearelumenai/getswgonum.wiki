@@ -1,25 +1,25 @@
 Most data scientists works with Python. Well known machine learning libraries allows them to solve many real world problems. Our company is no exception.
 
-As  a computer scientist, I work with many languages, one of them is Go ([https://tour.golang.org/](https://tour.golang.org/)). This language has good qualities : it is easy to write or read (not as easy as Python but much easier than C or C++ for instance), and it compiles to native libraries with high performance.
+As  a computer scientist, I work with many languages, one of them is Go ([https://tour.golang.org/](https://tour.golang.org/)). This language has good qualities : it is easy to write or read (not as easy as Python but much easier than C or C++ for instance), it compiles to native libraries with high performance and offers a good parallel programming paradigm.
 
 This article is an introduction to go programming for data scientists. We will use some mathematical libraries, one of them is Gonum ([https://github.com/gonum/gonum](https://github.com/gonum/gonum)). This excellent library provides linear algebra, statistics and a lot more. In Go, the central repository of all libraries is Github.
 
 # Zachary karate club
-This is a well known dataset that describes a graph which nodes are members and edges indicates that members are friends. We will try to find communities of members using spectral clustering. I like this example because we will see how to manipulate matrices in Go as well as a Kmeans implementation.
-see [http://konect.cc/networks/ucidata-zachary/](http://konect.cc/networks/ucidata-zachary/) and [https://en.wikipedia.org/wiki/Zachary's_karate_club](https://en.wikipedia.org/wiki/Zachary%27s_karate_club) for more information.
+This is a well known dataset that describes a graph which nodes are members and edges indicate that members are friends. We will try to find communities of members using spectral clustering. I like this example because we will see how to manipulate matrices in Go as well as a Kmeans implementation.
+see [http://konect.cc/networks/ucidata-zachary/](http://konect.cc/networks/ucidata-zachary/) and [https://en.wikipedia.org/wiki/Zachary's_karate_club](https://en.wikipedia.org/wiki/Zachary%27s_karate_club) for more information on this dataset and its history.
 
 # Test Driven Development
-We are really attached to produce good quality software. One way to achieve this is to do TDD : Test Driven Development. It's a very simple concept : each feature of a program is written in short cycle composed of 3 steps :
+We are really attached to produce good quality software. One way to achieve this is to do TDD : Test Driven Development. It's a very simple concept : each feature of a program is written in short cycles composed of 3 steps :
 1. Write a test
 1. Write production code that fulfill the test
 1. Refactor the code
 
-Using TDD allows to produce fully tested software. We will use this method to build our program. If you don't already use it, I hope I will convince you to give it a try for your own development.
+Using TDD allows to produce fully tested software. We will use this method to build our program. If you don't already use it, I hope I will convince you to give it a try for your own developments.
 
 More information on TDD here : [http://butunclebob.com/ArticleS.UncleBob.TheThreeRulesOfTdd](http://butunclebob.com/ArticleS.UncleBob.TheThreeRulesOfTdd)
 
 # Load the dataset in a matrix
-The dataset is given in the `karate.csv` file. We want to load it in a matrix type. Let us begin by writing our first test, in the file `spectral_test.go` 
+The dataset is given in the `karate.csv` file. We want to load it in a matrix type. Let us begin by writing our first test (1<sup>st</sup> step of TDD), in the file `spectral_test.go`*
 
 ```
 func Test_LoadAdjacency(t *testing.T) {
@@ -40,33 +40,35 @@ func Test_LoadAdjacency(t *testing.T) {
 	}
 }
 ```
-We first load the data in a matrix and then we test if it is correct : 
+We first load the data in a matrix and then we test if it is correct by testing well known facts : 
 1. there must be 34 members
 2. member 0 is a friend of member 11
 3. member 0 is not a friend of member 29
 
+<sup>* Actually TDD requires that the test must be the smallest that fails. This is not the case here but I had to deal with the readability of the text.</sup>
+
 Of course, this test will fail because we have not provided an implementation for the function `LoadAdjacency`.
 
-We will write the production code in the file `spectral.go` (2nd step of TDD cycle) :
+We will write the production code in the file `spectral.go` (2<sup>nd</sup> step of TDD cycle) :
 
 ```
 func LoadAdjacency(path string) (mat.Symmetric, error) {
 	file, err := os.Open(path)
-	if err != nil {
-		return nil, err
+	if err == nil {
+		edges, err := csv.NewReader(file).ReadAll()
+		A := mat.NewSymDense(34, nil)
+		for _, edge := range edges {
+			start, _ := strconv.Atoi(edge[0])
+			end, _ := strconv.Atoi(edge[1])
+			A.SetSym(start-1, end-1, 1.)
+		}
+		return A, err
 	}
-	edges, err := csv.NewReader(file).ReadAll()
-	A := mat.NewSymDense(34, nil)
-	for _, edge := range edges {
-		start, _ := strconv.Atoi(edge[0])
-		end, _ := strconv.Atoi(edge[1])
-		A.SetSym(start-1, end-1, 1.)
-	}
-	return A, err
+	return nil, err
 }
 ```
 
-In this code, we uses the Gonum library to build a matrix of type Symmetric. Now we run the test and see that it passes : 
+In this code, we use the Gonum library to build a matrix of type Symmetric. Now we run the test using the `go test` command and see that it passes : 
 ```
 $ go test -v
 === RUN   Test_LoadAdjacency
@@ -74,17 +76,17 @@ $ go test -v
 PASS
 ok      getswgonum      0.005s
 ```
+Testing with Go is really easy, it has been included since the early conception of the language.
 
-We would want our program to be more readable. Let us split the `LoadAdjacency` in two separate function. This is called refactoring, the third and last step of the TDD cycle : 
+We would want our program to be more readable. Let us split the `LoadAdjacency` in two separate function. This is called refactoring (the 3<sup>rd</sup> and last step of the TDD cycle) : 
 ```
 func LoadAdjacency(path string) (mat.Symmetric, error) {
 	file, err := os.Open(path)
-	if err != nil {
-		return nil, err
+	if err == nil {
+		edges, err := csv.NewReader(file).ReadAll()
+		return CreateSymmetricMatrix(edges), err
 	}
-	edges, err := csv.NewReader(file).ReadAll()
-	A := CreateSymmetricMatrix(edges)
-	return A, err
+	return nil, err
 }
 
 func CreateSymmetricMatrix(edges [][]string) mat.Symmetric {
@@ -100,7 +102,7 @@ func CreateSymmetricMatrix(edges [][]string) mat.Symmetric {
 We have finished our first TDD cycle !
 
 # Compute the Laplacian Matrix
-The Laplacian is given by **L = D - A** where **A** is the adjacency matrix and **D** is a diagonal matrix which values are the node degrees. We will proceed in two TDD cycle :
+The Laplacian is given by **L = D - A** where **A** is the adjacency matrix and **D** is a diagonal matrix which values are the node degrees. We will proceed with two TDD cycle :
 1. Compute the **D** matrix
 1. Compute the **L** matrix
 
@@ -156,7 +158,7 @@ func Test_GetLaplacian(t *testing.T) {
 	}
 }
 ```
-The production code : 
+Then the production code : 
 ```
 func GetLaplacian(A mat.Symmetric) mat.Symmetric {
 	n := A.Symmetric()
@@ -186,7 +188,7 @@ ok      getswgonum      0.005s
 ```
 
 # Eigen vectors decomposition
-We want to run a clustering algorithm ; for this we need a vector space. Thus we will not work on the laplacian matrix but on its eigen vectors. We need the eigen vectors corresponding to the smallest eigen values.
+We want to run a clustering algorithm ; for this we need a vector space. Thus we will not work on the laplacian matrix but on its eigen vectors. We need the `k` eigen vectors corresponding to the smallest eigen values except the first (which value is equal to zero and vector has all components equal).
 
 Let's write the test : 
 ```
@@ -225,8 +227,6 @@ func GetSmallestEigenVectors(L mat.Symmetric, k int) mat.Matrix {
 ```
 This is really easy thanks to Gonum !
 
-In the last line of this function we keep only the k eigen vectors corresponding to the smallest eigen values, except the first (which value is equal to zero and vector has all components equal).
-
 Tests pass : 
 ```
 $ go test -v
@@ -242,7 +242,7 @@ PASS
 ok      getswgonum      0.005s
 ```
 
-It's time for the third TDD step : refactoring. This time I want to refactor my test to make it more clear to the reader : 
+It's time for the 3<sup>rd</sup> TDD step : refactoring. Now I want to refactor my test to make it more clear to the reader : 
 ```
 func Test_GetSmallEigenVectors(t *testing.T) {
 	A, _ := LoadAdjacency("./karate.csv")
@@ -269,7 +269,7 @@ func AssertEigenVectorNorm(E mat.Matrix, i int, t *testing.T) {
 }
 ```
 # Now the Kmeans
-Now we will write our last test :
+Now we write our last test :
 ```
 func Test_KMeans(t *testing.T) {
 	A, _ := LoadAdjacency("./karate.csv")
@@ -284,14 +284,14 @@ func Test_KMeans(t *testing.T) {
 		t.Error("1 and 34 should not be in the same community")
 	}
 	if labels[2] != l00 {
-		t.Error("1 and 2 should not be in the same community")
+		t.Error("1 and 2 should be in the same community")
 	}
 	if labels[32] != l33 {
-		t.Error("33 and 34 should not be in the same community")
+		t.Error("33 and 34 should be in the same community")
 	}
 }
 ```
-We have introduced the last function to be implemented : `KMeans` and we test the following facts (that are well known - see the documentations linked above) :
+We have introduced the last function to be implemented : `KMeans`, that takes the eigen decomposition result matrix. Then we test the following facts (that are well known - see the documentations linked above) :
 1. member 0 and member 33 are not in the same community
 1. member 2 is in the same community as member 1
 1. member 32 is in the same community as member 33
@@ -330,11 +330,29 @@ ok      getswgonum      0.006s
 The go tool is able to give us the coverage of our tests (i.e.) the percentage of code which is effectively tested  : 
 ``` 
 $ go test -cover
-ok      getswgonum      0.005s  coverage: 94.9% of statements
+PASS
+coverage: 97.2% of statements
+ok      getswgonum      0.005s
 ```
-We cover almost 95% of our code. Missing lines are actually error cases.
+We cover 97% of our code. Missing statements are actually error cases. Let's fix that ! We add a test that tries to load a file that does not exist : 
+```
+func Test_LoadAdjacencyError(t *testing.T) {
+	_, err := LoadAdjacency("./unknown.txt")
+	if e, ok := err.(*os.PathError); ok && e.Err == syscall.ENOSPC {
+		t.Error("an error was expected")
+	}
+}
+```
+And now : 
+``` 
+$ go test -cover
+PASS
+coverage: 100.0% of statements
+ok      getswgonum      0.005s
+```
+That's it ! 100% of our code is now tested and ready for production.
 
-# Benchmark our code
+# Benchmark the code
 Go tool allows to easily write a benchmark to test and profile runtime performances. We add the following function to the file `spectral-test.go` : 
 ```
 func Benchmark_KMeans(b *testing.B) {
@@ -376,10 +394,10 @@ Showing top 10 nodes out of 87
       70ms  2.82% 70.56%       70ms  2.82%  gonum.org/v1/gonum/internal/asm/f64.GemvN
       60ms  2.42% 72.98%       60ms  2.42%  gonum.org/v1/gonum/internal/asm/f64.GemvT
 ```
-We see that most of the time is used to compute the eigen vectors decomposition (Gonum uses the lapack library under the hood). This tool is very useful to optimize our programs.
+We see that most of the time is used to compute the eigen vectors decomposition (Gonum uses the lapack library under the hood). This tool is very useful to optimize our programs, you can also use the `web` command in the `pprof` prompt to display a graphical tree of CPU usage : it's amazing.
 
 # The main program
-Finally we want to be able to execute our program. We will add a `main` function in the file `spectral.go` that split the members in two communities and display the result : 
+Finally we want to be able to execute our program. We will add a `main` function in the file `main.go` that split the members in two communities and display the result : 
 ```
 func main() {
 	const nbCommunities = 2
@@ -392,13 +410,13 @@ func main() {
 ```
 It is not tested but you can see that this function is exactly the same as the first lines of our last test function `Test_KMeans`.
 
-We can build the executable and run our program : 
+We build the executable and run our program : 
 ```
 $ go build
 $ ./getswgonum
 2019/04/19 10:16:48 [0 0 1 0 0 0 0 0 1 1 0 0 0 1 1 1 0 0 1 1 1 0 1 1 1 1 1 1 1 1 1 1 1 1]
 ```
-This result is pretty good, you can verify that by referring to the literature (see links above).
+This result is pretty good, you can verify that by referring to the literature (links above).
 
 # Conclusion
 I hope you enjoyed our approach to build a simple machine learning program in Go language. The key points are : 
