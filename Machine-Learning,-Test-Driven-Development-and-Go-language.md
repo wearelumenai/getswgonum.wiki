@@ -4,7 +4,7 @@ As  a computer scientist, I work with many languages, one of them is Go ([https:
 
 This article is an introduction to go programming for data scientists. We will use some mathematical libraries, one of them is Gonum ([https://github.com/gonum/gonum](https://github.com/gonum/gonum)). This excellent library provides linear algebra, statistics and a lot more. In Go, the central repository of all libraries is Github.
 
-Go is a statically strong typed language, which can be burdensome. But this allows the go compiler to produce highly optimized native code.
+Go is a statically strong typed language, which can seem burdensome, especially to data scientists used to code with Python. But this allows the go compiler to produce highly optimized native code.
 
 # Zachary karate club
 This is a well known dataset that describes a graph which nodes are members and edges indicate that members are friends. We will try to find communities of members using spectral clustering. I like this example because we will see how to manipulate matrices in Go as well as a Kmeans implementation.
