@@ -329,12 +329,23 @@ ok      getswgonum      0.006s
 # Test coverage
 The go tool is able to give us the coverage of our tests (i.e.) the percentage of code which is effectively tested  : 
 ``` 
-$ go test -cover
+$ go test -coverprofile cover.out
 PASS
 coverage: 97.2% of statements
 ok      getswgonum      0.005s
 ```
-We cover 97% of our code. Missing statements are actually error cases. Let's fix that ! We add a test that tries to load a file that does not exist : 
+We cover 97% of our code. We can see by using `go tool cover` that the missing statements are in the `LoadAdjacendy` function : 
+```
+$ go tool cover -func cover.out
+getswgonum/spectral.go:11:      LoadAdjacency           80.0%
+getswgonum/spectral.go:20:      CreateSymmetricMatrix   100.0%
+getswgonum/spectral.go:30:      GetDegrees              100.0%
+getswgonum/spectral.go:41:      GetLaplacian            100.0%
+getswgonum/spectral.go:53:      GetSmallestEigenVectors 100.0%
+getswgonum/spectral.go:62:      KMeans                  100.0%
+total:                          (statements)            97.2%
+```
+Missing statements are actually error cases. Let's fix that ! We add a test that tries to load a file that does not exist : 
 ```
 func Test_LoadAdjacencyError(t *testing.T) {
 	_, err := LoadAdjacency("./unknown.txt")
@@ -345,7 +356,7 @@ func Test_LoadAdjacencyError(t *testing.T) {
 ```
 And now : 
 ``` 
-$ go test -cover
+$ go test -coverprofile cover.out
 PASS
 coverage: 100.0% of statements
 ok      getswgonum      0.005s
