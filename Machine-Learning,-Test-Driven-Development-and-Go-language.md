@@ -60,9 +60,6 @@ func LoadAdjacency(path string) (mat.Symmetric, error) {
 	for _, edge := range edges {
 		start, _ := strconv.Atoi(edge[0])
 		end, _ := strconv.Atoi(edge[1])
-		if start > 34 || end > 34 {
-			panic("")
-		}
 		A.SetSym(start-1, end-1, 1.)
 	}
 	return A, err
@@ -95,9 +92,6 @@ func CreateSymmetricMatrix(edges [][]string) mat.Symmetric {
 	for _, edge := range edges {
 		start, _ := strconv.Atoi(edge[0])
 		end, _ := strconv.Atoi(edge[1])
-		if start > 34 || end > 34 {
-			panic("")
-		}
 		A.SetSym(start-1, end-1, 1.)
 	}
 	return A
@@ -246,6 +240,33 @@ $ go test . -v
 --- PASS: Test_GetSmallEigenVectors (0.00s)
 PASS
 ok      getswgonum      0.005s
+```
+
+It's time for the third TDD step : refactoring. This time I want to refactor my test to make it more clear to the reader : 
+```
+func Test_GetSmallEigenVectors(t *testing.T) {
+	A, _ := LoadAdjacency("./karate.csv")
+	L := GetLaplacian(A)
+	E := GetSmallestEigenVectors(L, 4)
+	rows, cols := E.Dims()
+	if rows != 34 {
+		t.Error("expected n rows got", rows)
+	}
+	if cols != 4 {
+		t.Error("expected 2 rows got", cols)
+	}
+	for i := 0; i<4; i++ {
+		AssertEigenVectorNorm(E, i, t)
+	}
+}
+
+func AssertEigenVectorNorm(E mat.Matrix, i int, t *testing.T) {
+	eigen := mat.NewDense(34, 1, mat.Col(nil, i, E))
+	norm := mat.Norm(eigen, 2)
+	if norm < .99999 || norm > 1.00001 {
+		t.Error("eigen vectors should have norm 1")
+	}
+}
 ```
 # Now the Kmeans
 Now we will write our last test :
