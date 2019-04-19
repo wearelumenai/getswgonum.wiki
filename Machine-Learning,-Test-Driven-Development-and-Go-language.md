@@ -4,6 +4,8 @@ As  a computer scientist, I work with many languages, one of them is Go ([https:
 
 This article is an introduction to go programming for data scientists. We will use some mathematical libraries, one of them is Gonum ([https://github.com/gonum/gonum](https://github.com/gonum/gonum)). This excellent library provides linear algebra, statistics and a lot more. In Go, the central repository of all libraries is Github.
 
+Go is a statically strong typed language, which can be burdensome. But this allows the go compiler to produce highly optimized native code.
+
 # Zachary karate club
 This is a well known dataset that describes a graph which nodes are members and edges indicate that members are friends. We will try to find communities of members using spectral clustering. I like this example because we will see how to manipulate matrices in Go as well as a Kmeans implementation.
 
@@ -18,6 +20,8 @@ We are really attached to produce good quality software. One way to achieve this
 Using TDD allows to produce fully tested software as well as readable and reusable code. We will use this method to build our program. If you don't already use it, I hope I will convince you to give it a try for your own developments.
 
 More information on TDD here : [http://butunclebob.com/ArticleS.UncleBob.TheThreeRulesOfTdd](http://butunclebob.com/ArticleS.UncleBob.TheThreeRulesOfTdd)
+
+All the code is available on Github : [https://github.com/wearelumenai/getswgonum](https://github.com/wearelumenai/getswgonum)
 
 # Load the dataset in a matrix
 The dataset is given in the `karate.csv` file. We want to load it in a matrix type. Let us begin by writing our first test (1<sup>st</sup> step of TDD), in the file `spectral_test.go`*
