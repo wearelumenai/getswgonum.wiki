@@ -26,7 +26,7 @@ All the code is available on Github : [https://github.com/wearelumenai/getswgonu
 # Load the dataset in a matrix
 The dataset is given in the `karate.csv` file. We want to load it in a matrix type. Let us begin by writing our first test (1<sup>st</sup> step of TDD), in the file `spectral_test.go`*
 
-```
+```go
 func Test_LoadAdjacency(t *testing.T) {
 	A, err := LoadAdjacency("./karate.csv")
 	if err != nil {
@@ -56,7 +56,7 @@ Of course, this test will fail because we have not provided an implementation fo
 
 We will write the production code in the file `spectral.go` (2<sup>nd</sup> step of TDD cycle) :
 
-```
+```go
 func LoadAdjacency(path string) (mat.Symmetric, error) {
 	file, err := os.Open(path)
 	if err == nil {
@@ -74,7 +74,7 @@ func LoadAdjacency(path string) (mat.Symmetric, error) {
 ```
 
 In this code, we use the Gonum library to build a matrix of type Symmetric. Now we run the test using the `go test` command and see that it passes : 
-```
+```go
 $ go test -v
 === RUN   Test_LoadAdjacency
 --- PASS: Test_LoadAdjacency (0.00s)
@@ -84,7 +84,7 @@ ok      getswgonum      0.005s
 Testing with Go is really easy, it has been included since the early conception of the language.
 
 We would want our program to be more readable. Let us split the `LoadAdjacency` in two separate functions. This is called refactoring (the 3<sup>rd</sup> and last step of the TDD cycle) : 
-```
+```go
 func LoadAdjacency(path string) (mat.Symmetric, error) {
 	file, err := os.Open(path)
 	if err == nil {
@@ -113,7 +113,7 @@ The Laplacian is given by **L = D - A** where **A** is the adjacency matrix and 
 
 ## The **D** matrix
 First we write a test in `spectral_test.go` : 
-```
+```go
 func Test_GetDegrees(t *testing.T) {
 	A, _ := LoadAdjacency("./karate.csv")
 	D := GetDegrees(A)
@@ -125,7 +125,7 @@ func Test_GetDegrees(t *testing.T) {
 Here we reuse the LoadAdjacency function and introduce the GetDegrees function (which is not yet implemented). Then we test that member 0 has a degree of 16.
 
 Then we write the implementation code in the file `spectral.go` : 
-```
+```go
 func GetDegrees(A mat.Symmetric) mat.Diagonal {
 	n := A.Symmetric()
 	diag := make([]float64, n)
@@ -150,7 +150,7 @@ ok      getswgonum      0.005s
 
 ## The **L** matrix
 First write a test : 
-```
+```go
 func Test_GetLaplacian(t *testing.T) {
 	A, _ := LoadAdjacency("./karate.csv")
 	L := GetLaplacian(A)
@@ -164,7 +164,7 @@ func Test_GetLaplacian(t *testing.T) {
 }
 ```
 Then the production code : 
-```
+```go
 func GetLaplacian(A mat.Symmetric) mat.Symmetric {
 	n := A.Symmetric()
 	L := mat.NewSymDense(n, nil)
@@ -196,7 +196,7 @@ ok      getswgonum      0.005s
 We want to run a clustering algorithm ; for this we need a vector space. Thus we will not work on the laplacian matrix but on its eigen vectors. We need the `k` eigen vectors corresponding to the smallest eigen values except the first (which value is equal to zero and vector has all components equal).
 
 Let's write the test : 
-```
+```go
 func Test_GetSmallEigenVectors(t *testing.T) {
 	A, _ := LoadAdjacency("./karate.csv")
 	L := GetLaplacian(A)
@@ -220,7 +220,7 @@ func Test_GetSmallEigenVectors(t *testing.T) {
 In this test we first check that the result has 34 rows (the number of members) and 4 columns (the number of dimension we want for clustering). Then we verify that eigen vectors have norm 1.
 
 Now we write the implementation :
-```
+```go
 func GetSmallestEigenVectors(L mat.Symmetric, k int) mat.Matrix {
 	n := L.Symmetric()
 	decomposition := mat.EigenSym{}
@@ -248,7 +248,7 @@ ok      getswgonum      0.005s
 ```
 
 It's time for the 3<sup>rd</sup> TDD step : refactoring. Now I want to refactor my test to make it more clear to the reader : 
-```
+```go
 func Test_GetSmallEigenVectors(t *testing.T) {
 	A, _ := LoadAdjacency("./karate.csv")
 	L := GetLaplacian(A)
@@ -275,7 +275,7 @@ func AssertEigenVectorNorm(E mat.Matrix, i int, t *testing.T) {
 ```
 # Now the Kmeans
 Now we write our last test :
-```
+```go
 func Test_KMeans(t *testing.T) {
 	A, _ := LoadAdjacency("./karate.csv")
 	L := GetLaplacian(A)
@@ -302,7 +302,7 @@ We have introduced the last function to be implemented : `KMeans`, it takes the 
 1. member 32 is in the same community as member 33
 
 Here is the production code : 
-```
+```go
 func KMeans(E mat.Matrix, k int, iter int) ([]int, error) {
 	rows, _ := E.Dims()
 	rawData := make([][]float64, rows)
@@ -351,7 +351,7 @@ getswgonum/spectral.go:62:      KMeans                  100.0%
 total:                          (statements)            97.2%
 ```
 Missing statements are actually error cases. Let's fix that ! We add a test that tries to load a file that does not exist : 
-```
+```go
 func Test_LoadAdjacencyError(t *testing.T) {
 	_, err := LoadAdjacency("./unknown.txt")
 	if e, ok := err.(*os.PathError); ok && e.Err == syscall.ENOSPC {
@@ -370,7 +370,7 @@ That's it ! 100% of our code is now tested and ready for production.
 
 # Benchmark the code
 Go tool allows to easily write a benchmark to test and profile runtime performances. We add the following function to the file `spectral-test.go` : 
-```
+```go
 func Benchmark_KMeans(b *testing.B) {
 	A, _ := LoadAdjacency("./karate.csv")
 	for n := 0; n < b.N; n++ {
@@ -414,7 +414,7 @@ We see that most of the time is used to compute the eigen vectors decomposition 
 
 # The main program
 Finally we want to be able to execute our program. We will add a `main` function in the file `main.go` that split the members in two communities and display the result : 
-```
+```go
 func main() {
 	const nbCommunities = 2
 	A, _ := LoadAdjacency("./karate.csv")
