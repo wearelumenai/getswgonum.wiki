@@ -4,7 +4,7 @@ As  a computer scientist, I work with many languages, one of them is Go ([https:
 
 This article is an introduction to go programming for data scientists. We will use some mathematical libraries, one of them is Gonum ([https://github.com/gonum/gonum](https://github.com/gonum/gonum)). This excellent library provides linear algebra, statistics and a lot more. In Go, the central repository of all libraries is Github.
 
-Go is a statically strong typed language, which can seem burdensome, especially to data scientists used to code with Python. But this allows the go compiler to produce highly optimized native code.
+Go is a statically and strongly typed language, which can seem burdensome, especially to data scientists used to code with Python. But this allows the go compiler to produce highly optimized native code.
 
 # Zachary karate club
 This is a well known dataset that describes a graph which nodes are members and edges indicate that members are friends. We will try to find communities of members using spectral clustering. I like this example because we will see how to manipulate matrices in Go as well as a Kmeans implementation.
@@ -103,9 +103,9 @@ func CreateSymmetricMatrix(edges [][]string) mat.Symmetric {
 	}
 	return A
 }
-```go
-We also want to be able to load any adjacency matrix : we need to get rid of the magic number 34 and allow the matrix to grow as necessary : 
 ```
+We also want our code to be generic and to be able to load any adjacency matrix : we need to get rid of the magic number 34 and allow the matrix to grow as necessary. Thus we refactor a bit more : 
+```go
 func CreateSymmetricMatrix(edges [][]string) mat.Symmetric {
 	A := mat.NewSymDense(2, nil)
 	for _, edge := range edges {
@@ -128,7 +128,7 @@ func growIfNecessary(A *mat.SymDense, start int, end int) *mat.SymDense {
 	return A
 }
 ```
-Let's verify that our test still passes : 
+Let's verify that the refactoring did not introduce any regression, that is our test still passes : 
 ```bash
 $ go test -v
 === RUN   Test_LoadAdjacency
@@ -451,7 +451,7 @@ func main() {
 	const nbCommunities = 2
 	A, _ := LoadAdjacency("./karate.csv")
 	L := GetLaplacian(A)
-	E := GetSmallestEigenVectors(L, nbCommunities )
+	E := GetSmallestEigenVectors(L, nbCommunities)
 	labels, _ := KMeans(E, nbCommunities , 10)
 	log.Print(labels)
 }
