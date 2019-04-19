@@ -68,7 +68,7 @@ func LoadAdjacency(path string) (mat.Symmetric, error) {
 
 In this code, we uses the Gonum library to build a matrix of type Symmetric. Now we run the test and see that it passes : 
 ```
-$ go test . -v
+$ go test -v
 === RUN   Test_LoadAdjacency
 --- PASS: Test_LoadAdjacency (0.00s)
 PASS
@@ -132,7 +132,7 @@ func GetDegrees(A mat.Symmetric) mat.Diagonal {
 ```
 We have used the Gonum library to build a matrix of type Diagonal. Our tests now pass : 
 ```
-$ go test . -v
+$ go test -v
 === RUN   Test_LoadAdjacency
 --- PASS: Test_LoadAdjacency (0.00s)
 === RUN   Test_GetDegrees
@@ -174,7 +174,7 @@ The `GetLaplacian` function reuses the `GetDegrees` function.
 
 Our tests still pass : 
 ```
-$ go test . -v
+$ go test -v
 === RUN   Test_LoadAdjacency
 --- PASS: Test_LoadAdjacency (0.00s)
 === RUN   Test_GetDegrees
@@ -229,7 +229,7 @@ In the last line of this function we keep only the k eigen vectors corresponding
 
 Tests pass : 
 ```
-$ go test . -v
+$ go test -v
 === RUN   Test_LoadAdjacency
 --- PASS: Test_LoadAdjacency (0.00s)
 === RUN   Test_GetDegrees
@@ -311,7 +311,7 @@ Here we have used this library : [https://github.com/bugra/kmeans](https://githu
 
 All tests pass : 
 ```
-$ go test . -v
+$ go test -v
 === RUN   Test_LoadAdjacency
 --- PASS: Test_LoadAdjacency (0.00s)
 === RUN   Test_GetDegrees
@@ -329,7 +329,7 @@ ok      getswgonum      0.006s
 # Test coverage
 The go tool is able to give us the coverage of our tests (i.e.) the percentage of code which is effectively tested  : 
 ``` 
-$ go test . -cover
+$ go test -cover
 ok      getswgonum      0.005s  coverage: 94.9% of statements
 ```
 We cover almost 95% of our code. Missing lines are actually error cases.
@@ -393,7 +393,7 @@ It is not tested but you can see that this function is exactly the same as the f
 
 We can build the executable and run our program : 
 ```
-$ go build -o getswgonum .
+$ go build
 $ ./getswgonum
 2019/04/19 10:16:48 [0 0 1 0 0 0 0 0 1 1 0 0 0 1 1 1 0 0 1 1 1 0 1 1 1 1 1 1 1 1 1 1 1 1]
 ```
