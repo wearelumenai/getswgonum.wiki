@@ -1,6 +1,6 @@
 Most data scientists works with Python. Well known machine learning libraries allows them to solve many real world problems. Our company is no exception.
 
-As  a computer scientist, I work with many languages, one of them is Go ([https://tour.golang.org/](https://tour.golang.org/)). This language has good qualities : it is easy to write or read (not as easy as Python but much easier than C or C++ for instance), it compiles to native libraries with high performance and offers a good parallel programming paradigm.
+As  a computer scientist, I work with many languages, one of them is Go ([https://tour.golang.org/](https://tour.golang.org/)). This language has good qualities : it is easy to write or read (not as easy as Python but much easier than C or C++ for instance), it compiles to native libraries and executables with high performance and offers a good parallel programming paradigm.
 
 This article is an introduction to go programming for data scientists. We will use some mathematical libraries, one of them is Gonum ([https://github.com/gonum/gonum](https://github.com/gonum/gonum)). This excellent library provides linear algebra, statistics and a lot more. In Go, the central repository of all libraries is Github.
 
