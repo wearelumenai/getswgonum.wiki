@@ -308,7 +308,7 @@ func KMeans(E mat.Matrix, k int, iter int) ([]int, error) {
 	return kmeans.Kmeans(rawData, k, kmeans.EuclideanDistance, iter)
 }
 ```
-Here we have used this library : [https://github.com/bugra/kmeans](https://github.com/bugra/kmeans). We have chosen this library because it is well tested and we love that : it is a guaranty of quality.
+Here we have used this library : [https://github.com/bugra/kmeans](https://github.com/bugra/kmeans). We have chosen it because it is well tested and we love that : it is a guaranty of quality.
 
 All tests pass : 
 ```
