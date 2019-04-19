@@ -6,7 +6,8 @@ This article is an introduction to go programming for data scientists. We will u
 
 # Zachary karate club
 This is a well known dataset that describes a graph which nodes are members and edges indicate that members are friends. We will try to find communities of members using spectral clustering. I like this example because we will see how to manipulate matrices in Go as well as a Kmeans implementation.
-see [http://konect.cc/networks/ucidata-zachary/](http://konect.cc/networks/ucidata-zachary/) and [https://en.wikipedia.org/wiki/Zachary's_karate_club](https://en.wikipedia.org/wiki/Zachary%27s_karate_club) for more information on this dataset and its history.
+
+Refer to [http://konect.cc/networks/ucidata-zachary/](http://konect.cc/networks/ucidata-zachary/) and [https://en.wikipedia.org/wiki/Zachary's_karate_club](https://en.wikipedia.org/wiki/Zachary%27s_karate_club) for more information on this dataset and its history.
 
 # Test Driven Development
 We are really attached to produce good quality software. One way to achieve this is to do TDD : Test Driven Development. It's a very simple concept : each feature of a program is written in short cycles composed of 3 steps :
