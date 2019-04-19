@@ -15,7 +15,7 @@ We are really attached to produce good quality software. One way to achieve this
 1. Write production code that fulfill the test
 1. Refactor the code
 
-Using TDD allows to produce fully tested software. We will use this method to build our program. If you don't already use it, I hope I will convince you to give it a try for your own developments.
+Using TDD allows to produce fully tested software as well as readable and reusable code. We will use this method to build our program. If you don't already use it, I hope I will convince you to give it a try for your own developments.
 
 More information on TDD here : [http://butunclebob.com/ArticleS.UncleBob.TheThreeRulesOfTdd](http://butunclebob.com/ArticleS.UncleBob.TheThreeRulesOfTdd)
 
