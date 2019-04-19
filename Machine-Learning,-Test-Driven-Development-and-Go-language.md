@@ -74,7 +74,7 @@ func LoadAdjacency(path string) (mat.Symmetric, error) {
 ```
 
 In this code, we use the Gonum library to build a matrix of type Symmetric. Now we run the test using the `go test` command and see that it passes : 
-```go
+```bash
 $ go test -v
 === RUN   Test_LoadAdjacency
 --- PASS: Test_LoadAdjacency (0.00s)
@@ -138,7 +138,7 @@ func GetDegrees(A mat.Symmetric) mat.Diagonal {
 }
 ```
 We have used the Gonum library to build a matrix of type Diagonal. Our tests now pass : 
-```
+```bash
 $ go test -v
 === RUN   Test_LoadAdjacency
 --- PASS: Test_LoadAdjacency (0.00s)
@@ -180,7 +180,7 @@ func GetLaplacian(A mat.Symmetric) mat.Symmetric {
 The `GetLaplacian` function reuses the `GetDegrees` function.
 
 Our tests still pass : 
-```
+```bash
 $ go test -v
 === RUN   Test_LoadAdjacency
 --- PASS: Test_LoadAdjacency (0.00s)
@@ -233,7 +233,7 @@ func GetSmallestEigenVectors(L mat.Symmetric, k int) mat.Matrix {
 This is really easy thanks to Gonum !
 
 Tests pass : 
-```
+```bash
 $ go test -v
 === RUN   Test_LoadAdjacency
 --- PASS: Test_LoadAdjacency (0.00s)
@@ -315,7 +315,7 @@ func KMeans(E mat.Matrix, k int, iter int) ([]int, error) {
 Here we have used this library : [https://github.com/bugra/kmeans](https://github.com/bugra/kmeans). We have chosen it because it is well tested and we love that : it is a guaranty of quality.
 
 All tests pass : 
-```
+```bash
 $ go test -v
 === RUN   Test_LoadAdjacency
 --- PASS: Test_LoadAdjacency (0.00s)
@@ -333,14 +333,14 @@ ok      getswgonum      0.006s
 
 # Test coverage
 The go tool is able to give us the coverage of our tests (i.e.) the percentage of code which is effectively tested  : 
-``` 
+``` bash
 $ go test -coverprofile cover.out
 PASS
 coverage: 97.2% of statements
 ok      getswgonum      0.005s
 ```
 We cover 97% of our code. We can see by using `go tool cover` that the missing statements are in the `LoadAdjacendy` function : 
-```
+```bash
 $ go tool cover -func cover.out
 getswgonum/spectral.go:11:      LoadAdjacency           80.0%
 getswgonum/spectral.go:20:      CreateSymmetricMatrix   100.0%
@@ -360,7 +360,7 @@ func Test_LoadAdjacencyError(t *testing.T) {
 }
 ```
 And now : 
-``` 
+```bash
 $ go test -coverprofile cover.out
 PASS
 coverage: 100.0% of statements
@@ -381,7 +381,7 @@ func Benchmark_KMeans(b *testing.B) {
 }
 ```
 Let's run and profile the benchmark : 
-```
+```bash
 $ go test -bench=. -cpuprofile cpu.out
 goos: darwin
 goarch: amd64
@@ -391,7 +391,7 @@ PASS
 ok  	getswgonum	2.066s
 ```
 The algorithm was executed 10000 times in 2 seconds. Now we can analyze which calls take the most CPU time : 
-```
+```bash
 $ go tool pprof cpu.out 
 ...
 (pprof) top
@@ -427,7 +427,7 @@ func main() {
 It is not tested but you can see that this function is exactly the same as the first lines of our last test function `Test_KMeans`.
 
 We build the executable and run our program : 
-```
+```bash
 $ go build
 $ ./getswgonum
 2019/04/19 10:16:48 [0 0 1 0 0 0 0 0 1 1 0 0 0 1 1 1 0 0 1 1 1 0 1 1 1 1 1 1 1 1 1 1 1 1]
