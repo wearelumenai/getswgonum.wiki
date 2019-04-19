@@ -305,7 +305,7 @@ ok      getswgonum      0.005s  coverage: 94.9% of statements
 We cover almost 95% of our code. Missing lines are actually error cases.
 
 # Benchmark our code
-Go tool allows to easily write a benchmark to test runtime performances. We add the following function to the file `spectral-test.go` : 
+Go tool allows to easily write a benchmark to test and profile runtime performances. We add the following function to the file `spectral-test.go` : 
 ```
 func Benchmark_KMeans(b *testing.B) {
 	A, _ := LoadAdjacency("./karate.csv")
@@ -316,9 +316,9 @@ func Benchmark_KMeans(b *testing.B) {
 	}
 }
 ```
-Let's run the benchmark : 
+Let's run and profile the benchmark : 
 ```
-$ go test -bench
+$ go test -bench=. -cpuprofile cpu.out
 goos: darwin
 goarch: amd64
 pkg: getswgonum
@@ -326,7 +326,27 @@ Benchmark_KMeans-12    	   10000	    189765 ns/op
 PASS
 ok  	getswgonum	2.066s
 ```
-The algorithm was executed 10000 times in 2 seconds.
+The algorithm was executed 10000 times in 2 seconds. Now we can analyze which calls take the most CPU time : 
+```
+$ go tool pprof cpu.out 
+...
+(pprof) top
+Showing nodes accounting for 1810ms, 72.98% of 2480ms total
+Dropped 49 nodes (cum <= 12.40ms)
+Showing top 10 nodes out of 87
+      flat  flat%   sum%        cum   cum%
+     430ms 17.34% 17.34%      430ms 17.34%  gonum.org/v1/gonum/lapack/gonum.Implementation.Dlasr
+     290ms 11.69% 29.03%      950ms 38.31%  gonum.org/v1/gonum/lapack/gonum.Implementation.Dlartg
+     280ms 11.29% 40.32%      280ms 11.29%  math.Log
+     180ms  7.26% 47.58%      370ms 14.92%  math.pow
+     160ms  6.45% 54.03%     1620ms 65.32%  gonum.org/v1/gonum/lapack/gonum.Implementation.Dsteqr
+     140ms  5.65% 59.68%      140ms  5.65%  runtime.kevent
+     120ms  4.84% 64.52%      120ms  4.84%  gonum.org/v1/gonum/blas/gonum.Implementation.Dsymv
+      80ms  3.23% 67.74%      120ms  4.84%  math.ldexp
+      70ms  2.82% 70.56%       70ms  2.82%  gonum.org/v1/gonum/internal/asm/f64.GemvN
+      60ms  2.42% 72.98%       60ms  2.42%  gonum.org/v1/gonum/internal/asm/f64.GemvT
+```
+We see that most of the time is used to compute the eigen vectors decomposition. This tool is very useful to optimize our programs.
 
 # The main program
 Finally we want to be able to execute our program. We will add a `main` function in the file `spectral.go` : 
@@ -339,7 +359,7 @@ func main() {
 	log.Print(labels)
 }
 ```
-It is not tested but you can see that this function is exactly the same as our test function `Test_KMeans`.
+It is not tested but you can see that this function is exactly the same as the first lines of our last test function `Test_KMeans`.
 
 We can build and run our program : 
 ```
@@ -352,6 +372,7 @@ You can see that we have build a native executable file.
 # Conclusion
 I hope you enjoyed our approach to build a simple machine learning program in Go language. The key points are : 
 1. we have used the Gonum library which constitute an amazing work that provides a lot of powerful mathematical tools
-2. we have used Test Driven Development to build a well tested program
+2. we have used Test Driven Development to build a well tested program using intensively the `go test` command
+3. we were able to analyze the runtime performance of our program thanks to the `go tool pprof` command
 
 Try it yourself !
