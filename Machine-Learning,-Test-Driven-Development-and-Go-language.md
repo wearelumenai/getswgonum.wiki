@@ -1,4 +1,4 @@
-The code shown in this tutorial can be found [here](https://github.com/wearelumenai/getswgonum/wiki/Machine-Learning,-Test-Driven-Development-and-Go-language)
+The code shown in this tutorial can be found [here](https://github.com/wearelumenai/getswgonum/wiki/Machine-Learning,-Test-Driven-Development-and-Go-language).
 
 Most data scientists works with Python. Well known machine learning libraries allows them to solve many real world problems. Our company is no exception.
 
