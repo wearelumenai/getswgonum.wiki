@@ -85,7 +85,7 @@ ok      getswgonum      0.005s
 ```
 Testing with Go is really easy, it has been included since the early conception of the language.
 
-We would want our program to be more readable. Let us split the `LoadAdjacency` in two separate functions. This is called refactoring (the 3<sup>rd</sup> and last step of the TDD cycle) : 
+We would want our program to be more readable. Let us split `LoadAdjacency` in two separate functions. This is called refactoring (the 3<sup>rd</sup> and last step of the TDD cycle) : 
 ```go
 func LoadAdjacency(path string) (mat.Symmetric, error) {
 	file, err := os.Open(path)
