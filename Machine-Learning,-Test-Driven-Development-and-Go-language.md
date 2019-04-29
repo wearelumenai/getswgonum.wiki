@@ -138,7 +138,7 @@ $ go test -v
 PASS
 ok      getswgonum      0.005s
 ```
-Yes ! We have finished our first TDD cycle !
+Yes ! We have completed our first TDD cycle !
 
 # Compute the Laplacian Matrix
 The Laplacian is given by **L = D - A** where **A** is the adjacency matrix and **D** is a diagonal matrix which values are the node degrees. We will proceed with two TDD cycle :
